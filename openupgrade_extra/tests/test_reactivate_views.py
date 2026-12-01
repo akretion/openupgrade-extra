@@ -67,12 +67,12 @@ class TestReactivateViewsOnLoad(TransactionCase):
         """active and arch are written together, the new arch is the validated one."""
         xml_id = "openupgrade_extra.view_partner_form_broken_test"
         view = self._record_view(xml_id)
+        # State left in the database by a previous update of the module.
         self.env.cr.execute(
-            "UPDATE ir_ui_view SET arch_db = %s WHERE id = %s",
+            "UPDATE ir_ui_view SET active = false, arch_db = %s WHERE id = %s",
             ['{"en_US": "<form><field name=\\"unknown_field\\"/></form>"}', view.id],
         )
-        view.invalidate_recordset(["arch", "arch_db"])
-        view.write({"active": False})
+        view.invalidate_recordset(["active", "arch", "arch_db"])
 
         updated = self._record_view(xml_id, arch=FORM_ARCH_V2, update=True)
 
