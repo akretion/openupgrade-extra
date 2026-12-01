@@ -1,0 +1,27 @@
+# Do NOT update manually; changes here will be overwritten by Copier
+_commit: 447ed6a
+_src_path: tpl
+additional_ruff_rules: []
+convert_readme_fragments_to_markdown: true
+enable_checklog_odoo: true
+generate_requirements_txt: true
+github_check_license: true
+github_ci_extra_env: {}
+github_enable_codecov: true
+github_enable_makepot: true
+github_enable_stale_action: true
+github_enforce_dev_status_compatibility: true
+include_wkhtmltopdf: false
+odoo_test_flavor: Both
+odoo_version: 18.0
+org_name: Akretion
+org_slug: akretion
+postgres_image: ''
+rebel_module_groups: []
+repo_description: Technical patches loaded server wide at Odoo startup.
+repo_name: OpenUpgrade Extra
+repo_slug: openupgrade-extra
+repo_website: https://github.com/akretion/openupgrade-extra
+use_pyproject_toml: true
+use_ruff: true
+
