@@ -1,18 +1,31 @@
 # Copyright 2026 Akretion (http://www.akretion.com).
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-"""Reactivate a deactivated view while the data of its module is loaded.
+"""Monkeypatches applied to ``ir.ui.view``.
+
+Reactivating a deactivated view while the data of its module is loaded
+----------------------------------------------------------------------
 
 Loading the data of a module restores the arch of its views but never writes
 the `active` field, unless the data declares it: a view deactivated from the
 interface (or by another module's data) therefore stays deactivated forever,
 even once its XML has been fixed.
 
-This monkeypatch adds `active=True` to the values written on a view when it is
+The patch adds `active=True` to the values written on a view when it is
 currently deactivated and the data being loaded does not declare `active`.
 
-It is applied when the module is imported by the server, which makes it
-effective for every data loading of the process, `base` included, without
-being installed on any database (see `server_wide_modules`).
+Deleting the views inheriting from a deleted view, before the parent
+--------------------------------------------------------------------
+
+`inherit_id` is declared `ondelete='restrict'`: deleting a view that other
+views inherit from raises a foreign key error, unless `_force_unlink` is in
+the context, which only module uninstallation sets. Unlinking the children
+first, through the ORM, makes the deletion work in every case and removes
+their `ir.model.data` entries, which a database cascade would leave behind.
+
+Both patches are applied when the module is imported by the server, which
+makes them effective for every data loading and every deletion of the
+process, `base` included, without installing the module on a database (see
+`server_wide_modules`).
 """
 
 import logging
@@ -25,6 +38,7 @@ from odoo.addons.base.models.ir_ui_view import View
 _logger = logging.getLogger("odoo.addons.base.models.ir_ui_view")
 
 _original_load_records_write = View._load_records_write
+_original_unlink = View.unlink
 
 
 def _data_declares_active(values):
@@ -73,4 +87,24 @@ def _load_records_write(self, values):
     return _original_load_records_write(self, _reactivate_values(self, values))
 
 
+def _unlink(self):
+    """Delete the views inheriting from the deleted ones, before the parents.
+
+    The recursion goes through this same patch, so the deepest views are
+    deleted first. Inactive children are part of the picture: a database
+    cascade would delete them too, and leaving them behind would make the
+    deletion of the parent fail.
+    """
+    children = self.with_context(active_test=False).inherit_children_ids
+    if children:
+        _logger.info(
+            "Deleting %s view(s) inheriting from the deleted one(s) (ids %s)",
+            len(children),
+            children.ids,
+        )
+        children.unlink()
+    return _original_unlink(self)
+
+
 View._load_records_write = _load_records_write
+View.unlink = _unlink
