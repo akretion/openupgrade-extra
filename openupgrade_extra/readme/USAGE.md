@@ -10,6 +10,19 @@ Each reactivation is logged at INFO level on the `ir.ui.view` logger:
 
     Reactivating view <name> (id <id>, xml_id <xml_id>) while loading its data
 
+## Deleting a view
+
+`inherit_id` is declared `ondelete='restrict'`: deleting a view that other
+views inherit from raises a foreign key error, unless the caller requests a
+cascade through the context, which only module uninstallation does.
+
+With this module, deleting a view first deletes, through the ORM, the views
+inheriting from it, deepest first, including the inactive ones; their
+`ir.model.data` entries are removed with them, which a database cascade
+would leave behind. Each deletion of descendants is logged at INFO level:
+
+    Deleting <n> view(s) inheriting from the deleted one(s) (ids [<id>, ...])
+
 Known limitations:
 
 - `noupdate` views are never reloaded, hence never reactivated;
