@@ -22,8 +22,12 @@ OpenUpgrade Extra
 
 |badge1| |badge2| |badge3|
 
-This technical module is loaded through ``server_wide_modules``, like
-``openupgrade_framework``, and does not need to be installed on a database.
+This technical module contains monkeypatches loaded through
+``server_wide_modules``, like ``openupgrade_framework``, and does not need to be
+installed on a database.
+
+Reactivating a deactivated view
+===============================
 
 Loading the data of a module restores the views it defines, but Odoo never
 writes the ``active`` field of a view unless the data declares it. A view
@@ -32,6 +36,14 @@ stays deactivated forever, even once its XML has been fixed.
 
 This module reactivates such a view when the data of its module is loaded, and
 keeps the views whose own data declares ``active`` untouched.
+
+Deleting a view that other views inherit from
+=============================================
+
+``inherit_id`` is declared ``ondelete='restrict'``, so deleting a view that
+other views inherit from fails with a foreign key error. The module deletes the
+inheriting views first, deepest first, so the deletion works from the interface
+or from a script without deleting views through SQL.
 
 **Table of contents**
 
@@ -52,6 +64,20 @@ must be in the ``addons_path``; it does not need to be installed.
 Each reactivation is logged at INFO level on the ``ir.ui.view`` logger::
 
     Reactivating view <name> (id <id>, xml_id <xml_id>) while loading its data
+
+Deleting a view
+===============
+
+``inherit_id`` is declared ``ondelete='restrict'``: deleting a view that other
+views inherit from raises a foreign key error, unless ``_force_unlink`` is in
+the context, which only module uninstallation sets.
+
+With this module, deleting a view first deletes, through the ORM, the views
+inheriting from it, deepest first, including the inactive ones; their
+``ir.model.data`` entries are removed with them, which a database cascade
+would leave behind. Each deletion of descendants is logged at INFO level::
+
+    Deleting <n> view(s) inheriting from the deleted one(s) (ids [<id>, ...])
 
 Known limitations:
 
