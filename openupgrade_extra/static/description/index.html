@@ -370,29 +370,28 @@ ul.auto-toc {
 !! source digest: sha256:28c02a6be8bad002b1be3d8020df9956b8b69f0072f2e5f82d52d37b59637c69
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
 <p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/akretion/openupgrade-extra/tree/15.0/openupgrade_extra"><img alt="akretion/openupgrade-extra" src="https://img.shields.io/badge/github-akretion%2Fopenupgrade--extra-lightgray.png?logo=github" /></a></p>
-<p>This technical module is loaded through <tt class="docutils literal">server_wide_modules</tt>, like
-<tt class="docutils literal">openupgrade_framework</tt>, and does not need to be installed on a database.</p>
+<p>This technical module contains monkeypatches loaded through
+<tt class="docutils literal">server_wide_modules</tt>, like <tt class="docutils literal">openupgrade_framework</tt>, and does not need to be
+installed on a database.</p>
+<div class="section" id="reactivating-a-deactivated-view">
+<h1>Reactivating a deactivated view</h1>
 <p>Loading the data of a module restores the views it defines, but Odoo never
 writes the <tt class="docutils literal">active</tt> field of a view unless the data declares it. A view
 deactivated from the interface, or by the data of another module, therefore
 stays deactivated forever, even once its XML has been fixed.</p>
 <p>This module reactivates such a view when the data of its module is loaded, and
 keeps the views whose own data declares <tt class="docutils literal">active</tt> untouched.</p>
+</div>
+<div class="section" id="deleting-a-view-that-other-views-inherit-from">
+<h1>Deleting a view that other views inherit from</h1>
+<p><tt class="docutils literal">inherit_id</tt> is declared <tt class="docutils literal"><span class="pre">ondelete='restrict'</span></tt>, so deleting a view that
+other views inherit from fails with a foreign key error. The module deletes the
+inheriting views first, deepest first, so the deletion works from the interface
+or from a script without deleting views through SQL.</p>
 <p><strong>Table of contents</strong></p>
-<div class="contents local topic" id="contents">
-<ul class="simple">
-<li><a class="reference internal" href="#usage" id="toc-entry-1">Usage</a></li>
-<li><a class="reference internal" href="#bug-tracker" id="toc-entry-2">Bug Tracker</a></li>
-<li><a class="reference internal" href="#credits" id="toc-entry-3">Credits</a><ul>
-<li><a class="reference internal" href="#authors" id="toc-entry-4">Authors</a></li>
-<li><a class="reference internal" href="#contributors" id="toc-entry-5">Contributors</a></li>
-<li><a class="reference internal" href="#maintainers" id="toc-entry-6">Maintainers</a></li>
-</ul>
-</li>
-</ul>
 </div>
 <div class="section" id="usage">
-<h1><a class="toc-backref" href="#toc-entry-1">Usage</a></h1>
+<h1>Usage</h1>
 <p>Add the module to the server wide modules, in <tt class="docutils literal">odoo.conf</tt>:</p>
 <pre class="literal-block">
 [options]
@@ -404,6 +403,19 @@ must be in the <tt class="docutils literal">addons_path</tt>; it does not need t
 <pre class="literal-block">
 Reactivating view &lt;name&gt; (id &lt;id&gt;, xml_id &lt;xml_id&gt;) while loading its data
 </pre>
+</div>
+<div class="section" id="deleting-a-view">
+<h1>Deleting a view</h1>
+<p><tt class="docutils literal">inherit_id</tt> is declared <tt class="docutils literal"><span class="pre">ondelete='restrict'</span></tt>: deleting a view that other
+views inherit from raises a foreign key error, unless <tt class="docutils literal">_force_unlink</tt> is in
+the context, which only module uninstallation sets.</p>
+<p>With this module, deleting a view first deletes, through the ORM, the views
+inheriting from it, deepest first, including the inactive ones; their
+<tt class="docutils literal">ir.model.data</tt> entries are removed with them, which a database cascade
+would leave behind. Each deletion of descendants is logged at INFO level:</p>
+<pre class="literal-block">
+Deleting &lt;n&gt; view(s) inheriting from the deleted one(s) (ids [&lt;id&gt;, ...])
+</pre>
 <p>Known limitations:</p>
 <ul class="simple">
 <li><tt class="docutils literal">noupdate</tt> views are never reloaded, hence never reactivated;</li>
@@ -414,7 +426,7 @@ deactivating it: the final state depends on the last module updated.</li>
 </ul>
 </div>
 <div class="section" id="bug-tracker">
-<h1><a class="toc-backref" href="#toc-entry-2">Bug Tracker</a></h1>
+<h1>Bug Tracker</h1>
 <p>Bugs are tracked on <a class="reference external" href="https://github.com/akretion/openupgrade-extra/issues">GitHub Issues</a>.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
@@ -422,21 +434,21 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 <p>Do not contact contributors directly about support or help with technical issues.</p>
 </div>
 <div class="section" id="credits">
-<h1><a class="toc-backref" href="#toc-entry-3">Credits</a></h1>
+<h1>Credits</h1>
 <div class="section" id="authors">
-<h2><a class="toc-backref" href="#toc-entry-4">Authors</a></h2>
+<h2>Authors</h2>
 <ul class="simple">
 <li>Akretion</li>
 </ul>
 </div>
 <div class="section" id="contributors">
-<h2><a class="toc-backref" href="#toc-entry-5">Contributors</a></h2>
+<h2>Contributors</h2>
 <ul class="simple">
 <li>Sébastien BEAU &lt;<a class="reference external" href="mailto:sebastien.beau&#64;akretion.com">sebastien.beau&#64;akretion.com</a>&gt;</li>
 </ul>
 </div>
 <div class="section" id="maintainers">
-<h2><a class="toc-backref" href="#toc-entry-6">Maintainers</a></h2>
+<h2>Maintainers</h2>
 <p>This module is part of the <a class="reference external" href="https://github.com/akretion/openupgrade-extra/tree/15.0/openupgrade_extra">akretion/openupgrade-extra</a> project on GitHub.</p>
 <p>You are welcome to contribute.</p>
 </div>
