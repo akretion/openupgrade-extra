@@ -1,0 +1,11 @@
+[project]
+name = "odoo-addons-akretion-openupgrade-extra"
+version = "20.0.20261209.0"
+dependencies = [
+    "odoo-addon-openupgrade_extra==20.0.*",
+]
+classifiers=[
+    "Programming Language :: Python",
+    "Framework :: Odoo",
+    "Framework :: Odoo :: 20.0",
+]
