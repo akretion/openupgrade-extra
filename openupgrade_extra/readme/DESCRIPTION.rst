@@ -13,6 +13,15 @@ stays deactivated forever, even once its XML has been fixed.
 This module reactivates such a view when the data of its module is loaded, and
 keeps the views whose own data declares ``active`` untouched.
 
+Reactivating deactivated menus, ACLs and record rules
+=====================================================
+
+The same gap exists for the records driving entry points and access rights: a
+menu, an access control list or a record rule deactivated from the interface is
+never restored when its module data is loaded again. The module reactivates them
+too, unless their own data declares ``active``. No other model is touched, so
+archived business records (products, partners, ...) stay archived.
+
 Deleting a view that other views inherit from
 =============================================
 
