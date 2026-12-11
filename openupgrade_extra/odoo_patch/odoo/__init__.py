@@ -1,1 +1,1 @@
-from . import addons  # noqa: F401
+from . import addons, models  # noqa: F401
