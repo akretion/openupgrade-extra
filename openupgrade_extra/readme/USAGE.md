@@ -10,6 +10,19 @@ Each reactivation is logged at INFO level on the `ir.ui.view` logger:
 
     Reactivating view <name> (id <id>, xml_id <xml_id>) while loading its data
 
+## Menus, ACLs and record rules
+
+`ir.ui.menu`, `ir.model.access` and `ir.rule` are reactivated the same way,
+and logged on the `odoo.models` logger:
+
+    Reactivating <model> <name> (id <id>, xml_id <xml_id>) while loading its data
+
+No other model is concerned: archived business records stay archived.
+
+Reactivating an ACL or a record rule restores a permission or a restriction an
+administrator may have removed on purpose. Drop the model from
+`REACTIVATED_MODELS` in `odoo_patch/odoo/models.py` if that is not wanted.
+
 ## Deleting a view
 
 `inherit_id` is declared `ondelete='restrict'`: deleting a view that other
