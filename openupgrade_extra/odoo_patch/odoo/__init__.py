@@ -1,1 +1,1 @@
-from . import addons, tools
+from . import addons, orm, tools

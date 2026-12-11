@@ -16,6 +16,20 @@ the arch of the template, so the arch of a template declared inactive carries
 that attribute after an update; without it, a template declared inactive by its
 data would be reactivated by every update.
 
+## Menus, ACLs and record rules
+
+`ir.ui.menu` and `ir.access` (which holds both the access control lists and
+the record rules in this version) are reactivated the same way,
+and logged on the `odoo.models` logger:
+
+    Reactivating <model> <name> (id <id>, xml_id <xml_id>) while loading its data
+
+No other model is concerned: archived business records stay archived.
+
+Reactivating an ACL or a record rule restores a permission or a restriction an
+administrator may have removed on purpose. Drop the model from
+`REACTIVATED_MODELS` in `odoo_patch/odoo/orm/models.py` if that is not wanted.
+
 ## Deleting a view
 
 `inherit_id` is declared `ondelete='restrict'`: deleting a view that other

@@ -1,7 +1,3 @@
-.. image:: https://odoo-community.org/readme-banner-image
-   :target: https://odoo-community.org/get-involved?utm_source=readme
-   :alt: Odoo Community Association
-
 =================
 OpenUpgrade Extra
 =================
@@ -42,6 +38,16 @@ This module reactivates such a view when the data of its module is
 loaded, and keeps the views whose own data declares ``active``
 untouched.
 
+Reactivating deactivated menus, ACLs and record rules
+-----------------------------------------------------
+
+The same gap exists for the records driving entry points and access
+rights: a menu, an access control list or a record rule deactivated from
+the interface is never restored when its module data is loaded again.
+The module reactivates them too, unless their own data declares
+``active``. No other model is touched, so archived business records
+(products, partners, ...) stay archived.
+
 Deleting a view that other views inherit from
 ---------------------------------------------
 
@@ -80,6 +86,24 @@ module puts the attribute back on the arch of the template, so the arch
 of a template declared inactive carries that attribute after an update;
 without it, a template declared inactive by its data would be
 reactivated by every update.
+
+Menus, ACLs and record rules
+----------------------------
+
+``ir.ui.menu`` and ``ir.access`` (which holds both the access control
+lists and the record rules in this version) are reactivated the same
+way, and logged on the ``odoo.models`` logger:
+
+::
+
+   Reactivating <model> <name> (id <id>, xml_id <xml_id>) while loading its data
+
+No other model is concerned: archived business records stay archived.
+
+Reactivating an ACL or a record rule restores a permission or a
+restriction an administrator may have removed on purpose. Drop the model
+from ``REACTIVATED_MODELS`` in ``odoo_patch/odoo/orm/models.py`` if that
+is not wanted.
 
 Deleting a view
 ---------------
