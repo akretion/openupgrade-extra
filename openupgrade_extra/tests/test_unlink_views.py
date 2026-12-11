@@ -5,12 +5,10 @@ from odoo.tests.common import TransactionCase, tagged
 
 FORM_ARCH = '<form><field name="name"/></form>'
 CHILD_ARCH = (
-    '<data><field name="name" position="after">'
-    '<field name="email"/></field></data>'
+    '<data><field name="name" position="after"><field name="email"/></field></data>'
 )
 GRANDCHILD_ARCH = (
-    '<data><field name="email" position="after">'
-    '<field name="phone"/></field></data>'
+    '<data><field name="email" position="after"><field name="phone"/></field></data>'
 )
 
 
